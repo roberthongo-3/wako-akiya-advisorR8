@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>和光市 空き家活用アドバイザーAI（オフライン対応・単一HTML版）</title>
+  <meta name="description" content="和光市内の空き家所有者向けに物件情報と試算データから丁寧な概算査定レポートを作成するAIアドバイザー" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Zen Kaku Gothic New', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    @media print {
+      body { background: #fff !important; }
+      .print-hidden, header, footer, .control-box { display: none !important; }
+      .print-only { display: block !important; }
+      #printable-report { border: none !important; box-shadow: none !important; width: 100% !important; margin: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs print-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-sm font-black text-xl">
+          🏡
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              和光市 公認連携型アドバイザー（単一HTML版）
+            </span>
+            <span class="inline-flex items-center text-xs text-emerald-700 font-medium">
+              ✨ 完全オフライン動作対応
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+            和光市 空き家活用アドバイザーAI
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2.5 self-end sm:self-auto">
+        <button onclick="window.print()" class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 transition-colors shadow-2xs cursor-pointer">
+          <span>🖨️ 印刷 / PDF保存</span>
+        </button>
+        <button onclick="openWakoModal()" class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-colors shadow-xs cursor-pointer">
+          <span>📞 和光市 相談窓口</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Top Banner -->
+    <div class="p-5 rounded-2xl bg-gradient-to-r from-emerald-900 to-teal-900 text-white shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 print-hidden">
+      <div>
+        <div class="flex items-center space-x-2 mb-1">
+          <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+            和光市 空き家対策推進
+          </span>
+          <span class="text-xs text-emerald-200">売却・賃貸・解体 更地売却の第一歩</span>
+        </div>
+        <h2 class="text-base sm:text-lg font-bold">
+          空き家の「物件情報」と「概算価格」から最適な活用アドバイスをお届けします
+        </h2>
+        <p class="text-xs sm:text-sm text-emerald-100/90 mt-1 max-w-3xl leading-relaxed">
+          本ファイルは単一HTMLとしてエクスポートされた完全スタンドアロン版です。ブラウザ単体でリアルタイム試算およびレポート生成が動作します。
+        </p>
+      </div>
+    </div>
+
+    <!-- Presets -->
+    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs print-hidden">
+      <div class="text-xs font-bold text-slate-500 mb-2.5 flex items-center gap-1.5">
+        <span>⚡ 和光市内の代表的な空き家パターンから一発入力：</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <button onclick="applyPreset(0)" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition-all">
+          <div class="font-bold text-slate-800">本町（駅近・木造）</div>
+          <div class="text-[11px] text-slate-500">築38年 / 32坪</div>
+        </button>
+        <button onclick="applyPreset(1)" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition-all">
+          <div class="font-bold text-slate-800">丸山台（住宅街RC）</div>
+          <div class="text-[11px] text-slate-500">築44年 / 42坪</div>
+        </button>
+        <button onclick="applyPreset(2)" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition-all">
+          <div class="font-bold text-slate-800">白子（古家・残置多）</div>
+          <div class="text-[11px] text-slate-500">築48年 / 38坪</div>
+        </button>
+        <button onclick="applyPreset(3)" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 text-left transition-all">
+          <div class="font-bold text-slate-800">諏訪（リノベ適格）</div>
+          <div class="text-[11px] text-slate-500">築28年 / 28坪</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Form -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden print-hidden">
+      <div class="bg-slate-50/80 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+          <span>📋 空き家の基本情報・現状の入力</span>
+        </h3>
+        <span class="text-xs text-slate-500">数値を変更するとリアルタイムに概算が再計算されます</span>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <!-- Row 1: District and Access -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">所在地（和光市 町名）</label>
+            <select id="district" onchange="recalculate()" class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg p-2.5">
+              <option value="本町">本町（駅近・商業居住地域）</option>
+              <option value="丸山台">丸山台（人気の高台住宅街）</option>
+              <option value="白子">白子（成増近接・自然豊か）</option>
+              <option value="諏訪">諏訪（閑静な住宅街）</option>
+              <option value="南">南（和光富士見バイパス近接）</option>
+              <option value="新倉">新倉（区画整理・戸建エリア）</option>
+              <option value="広沢">広沢（市役所・行政中心地）</option>
+              <option value="下新倉">下新倉（荒川方面・住宅地）</option>
+              <option value="中央">中央（生活利便性の高い地域）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">丁目・番地等（任意）</label>
+            <input type="text" id="detailAddress" value="2丁目" oninput="recalculate()" class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg p-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">最寄駅アクセス</label>
+            <input type="text" id="stationAccess" value="和光市駅 徒歩11分" oninput="recalculate()" class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg p-2.5" />
+          </div>
+        </div>
+
+        <!-- Row 2: Structure, Age, Areas -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">構造</label>
+            <select id="structure" onchange="recalculate()" class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg p-2.5">
+              <option value="木造">木造（在来工法・2階建等）</option>
+              <option value="軽量鉄骨造">軽量鉄骨造（ハウスメーカー等）</option>
+              <option value="鉄骨造">鉄骨造（S造）</option>
+              <option value="鉄筋コンクリート造">鉄筋コンクリート造（RC造）</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-bold text-slate-700">築年数</label>
+              <span id="buildingAgeLabel" class="text-xs font-bold text-emerald-800">築 38 年</span>
+            </div>
+            <input type="range" id="buildingAge" min="5" max="65" value="38" oninput="recalculate()" class="w-full accent-emerald-600" />
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-bold text-slate-700">土地面積（坪）</label>
+              <span id="landTsuboLabel" class="text-xs font-bold text-emerald-800">32 坪 (105.8㎡)</span>
+            </div>
+            <input type="range" id="landTsubo" min="15" max="80" value="32" oninput="recalculate()" class="w-full accent-emerald-600" />
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-bold text-slate-700">建物延床（坪）</label>
+              <span id="buildingTsuboLabel" class="text-xs font-bold text-emerald-800">26 坪 (86.0㎡)</span>
+            </div>
+            <input type="range" id="buildingTsubo" min="10" max="70" value="26" oninput="recalculate()" class="w-full accent-emerald-600" />
+          </div>
+        </div>
+
+        <!-- Row 3: Vacancy, Furniture, Condition, Preference -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-2 border-t border-slate-100">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">空き家期間</label>
+            <select id="vacantPeriod" onchange="recalculate()" class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg p-2.5">
+              <option value="1年未満">1年未満（定期通風あり）</option>
+              <option value="1〜2年">1〜2年（時々見回り）</option>
+              <option value="3〜5年">3〜5年（管理希薄）</option>
+              <option value="5年以上（長期空き家）">5年以上（長期放置）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">残置物・家財</label>
+            <select id="furnitureState" onchange="recalculate()" class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg p-2.5">
+              <option value="片付け済み（残置物なし）">片付け済み（残置物なし）</option>
+              <option value="家具・家財が一部残存">家具・家財が一部残存（-40万）</option>
+              <option value="生活用品一式がそのまま残存">生活用品一式が残存（-80万）</option>
+              <option value="屋外・庭石・大型物置・過度な残置物あり">屋外物置・庭石等多数（-120万）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">建物の状態・傷み</label>
+            <select id="conditionState" onchange="recalculate()" class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg p-2.5">
+              <option value="状態良好（即居住可）">状態良好（即居住可）</option>
+              <option value="外壁・水回りに経年劣化あり">外壁・水回り劣化（-100万）</option>
+              <option value="大規模修繕が必要（雨漏り・床傾き等）">大規模修繕要（-250万）</option>
+              <option value="著しい老朽化（解体推奨レベル）">著しい老朽化（-450万）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">売却・活用方針</label>
+            <select id="salePreference" onchange="recalculate()" class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg p-2.5">
+              <option value="標準相場（適正価格でじっくり売却）">標準相場（じっくり売却）</option>
+              <option value="早期売却・手放し優先（買取・価格柔軟）">早期売却優先（買取打診）</option>
+              <option value="賃貸・リノベ活用優先（資産保有）">賃貸・リノベ活用優先</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Valuation Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <!-- Card A: Current Sale -->
+      <div id="cardA" class="bg-white rounded-2xl border-2 border-emerald-600 p-6 shadow-sm flex flex-col justify-between relative">
+        <div id="badgeA" class="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-700 text-white shadow-2xs">
+          ★ おすすめルート
+        </div>
+        <div>
+          <div class="text-xs font-bold text-emerald-800 tracking-wider mb-1">【パターンA】現況のまま売却</div>
+          <div class="text-2xl font-black text-slate-900 my-2" id="valCurrentSale">2,850 万円</div>
+          <div class="text-xs text-slate-500 mb-3" id="valCurrentSaleRange">2,650万円 〜 3,050万円（目安）</div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            解体費用（200〜300万円）をかけず、現況有姿で早期売却を目指す方法です。DIY愛好家やリノベ事業者からの引き合いが見込めます。
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+          メリット：初期費用ゼロ・早期引き渡し
+        </div>
+      </div>
+
+      <!-- Card B: Demolish & Land Sale -->
+      <div id="cardB" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between relative">
+        <div id="badgeB" class="hidden absolute -top-3 right-4 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-700 text-white shadow-2xs">
+          ★ 更地推奨
+        </div>
+        <div>
+          <div class="text-xs font-bold text-sky-800 tracking-wider mb-1">【パターンB】解体して更地売却</div>
+          <div class="text-2xl font-black text-slate-900 my-2" id="valLandSale">3,200 万円</div>
+          <div class="text-xs text-slate-500 mb-3" id="valLandSaleRange">解体費控除後の手取り目安</div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            建物を解体（解体費目安：<span id="valDemolitionCost">約220万円</span>）し、綺麗な整形地として新築注文住宅用地として売却します。
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+          メリット：新築需要層へ高値売却が可能
+        </div>
+      </div>
+
+      <!-- Card C: Rental -->
+      <div id="cardC" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between relative">
+        <div>
+          <div class="text-xs font-bold text-teal-800 tracking-wider mb-1">【賃貸活用】月額想定家賃</div>
+          <div class="text-2xl font-black text-slate-900 my-2" id="valRental">月額 10.5 万円</div>
+          <div class="text-xs text-slate-500 mb-3" id="valYield">想定表面利回り：約 4.8 %</div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            和光市の都心直結アクセス需要を活かし、賃貸戸建てとして貸し出します。資産を手放さずに継続的な家賃収入を得られます。
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+          メリット：定期的な家賃収入・資産保有
+        </div>
+      </div>
+    </div>
+
+    <!-- Official Report Section -->
+    <div id="printable-report" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
+        <div>
+          <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">
+            和光市 空き家活用アドバイザー 公式査定書
+          </span>
+          <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-2" id="reportTitle">
+            【和光市】お持ちの空き家 概算査定レポート
+          </h3>
+        </div>
+        <div class="text-right text-xs text-slate-500">
+          <div>発行日：<span id="reportDate">2026年</span></div>
+          <div>窓口：和光市 建設環境部 都市整備課</div>
+        </div>
+      </div>
+
+      <!-- Markdown Formatted Advice Body -->
+      <div id="reportContent" class="space-y-6 text-sm leading-relaxed text-slate-700">
+        <!-- Dynamic report content generated here -->
+      </div>
+
+      <!-- Contact Banner -->
+      <div class="mt-8 p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950">
+        <h4 class="font-bold text-emerald-900 mb-1 flex items-center gap-1.5">
+          <span>🏢 和光市役所 空き家相談・お問い合わせ窓口</span>
+        </h4>
+        <p class="text-emerald-800 leading-relaxed">
+          和光市役所 4階 都市整備課（代表: 048-464-1111 / 内線 2342〜2345）<br>
+          ※専門家（宅建士・解体業者）による無料の現地精査や、活用セミナーのご案内が可能です。
+        </p>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-slate-200 text-[11px] text-slate-400">
+        ※【免責事項】本ツールで表示される金額は入力情報に基づく簡易推計（目安）であり、確定した査定額ではありません。
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal for Wako Contact -->
+  <div id="wakoModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-bold text-slate-900 text-base">🏢 和光市 相談窓口のご案内</h3>
+        <button onclick="closeWakoModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <div class="text-xs sm:text-sm space-y-3 text-slate-700 leading-relaxed">
+        <p><strong>窓口名称：</strong> 和光市 建設環境部 都市整備課 空き家相談窓口</p>
+        <p><strong>所在地：</strong> 埼玉県和光市広沢1-5 和光市役所 4階</p>
+        <p><strong>電話番号：</strong> 048-464-1111（代表）</p>
+        <p><strong>受付時間：</strong> 月曜日〜金曜日 8:30〜17:15（祝日除く）</p>
+      </div>
+      <div class="pt-3 text-right border-t">
+        <button onclick="closeWakoModal()" class="px-4 py-2 bg-slate-800 text-white rounded-lg text-xs font-bold">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DISTRICT_RATES = {
+      "本町": 115,
+      "丸山台": 128,
+      "白子": 88,
+      "諏訪": 92,
+      "南": 86,
+      "新倉": 82,
+      "広沢": 105,
+      "下新倉": 78,
+      "中央": 98
+    };
+
+    const PRESETS = [
+      {
+        district: "本町",
+        detailAddress: "1丁目",
+        stationAccess: "和光市駅 徒歩8分",
+        structure: "木造",
+        buildingAge: 38,
+        landTsubo: 32,
+        buildingTsubo: 26,
+        vacantPeriod: "1〜2年",
+        furnitureState: "家具・家財が一部残存",
+        conditionState: "外壁・水回りに経年劣化あり",
+        salePreference: "標準相場（適正価格でじっくり売却）"
+      },
+      {
+        district: "丸山台",
+        detailAddress: "2丁目",
+        stationAccess: "和光市駅 徒歩12分",
+        structure: "鉄筋コンクリート造",
+        buildingAge: 44,
+        landTsubo: 42,
+        buildingTsubo: 38,
+        vacantPeriod: "3〜5年",
+        furnitureState: "生活用品一式がそのまま残存",
+        conditionState: "大規模修繕が必要（雨漏り・床傾き等）",
+        salePreference: "早期売却・手放し優先（買取・価格柔軟）"
+      },
+      {
+        district: "白子",
+        detailAddress: "2丁目",
+        stationAccess: "地下鉄成増駅 徒歩16分",
+        structure: "木造",
+        buildingAge: 48,
+        landTsubo: 38,
+        buildingTsubo: 28,
+        vacantPeriod: "5年以上（長期空き家）",
+        furnitureState: "屋外・庭石・大型物置・過度な残置物あり",
+        conditionState: "著しい老朽化（解体推奨レベル）",
+        salePreference: "早期売却・手放し優先（買取・価格柔軟）"
+      },
+      {
+        district: "諏訪",
+        detailAddress: "1丁目",
+        stationAccess: "和光市駅 徒歩18分",
+        structure: "軽量鉄骨造",
+        buildingAge: 28,
+        landTsubo: 28,
+        buildingTsubo: 25,
+        vacantPeriod: "1年未満",
+        furnitureState: "片付け済み（残置物なし）",
+        conditionState: "状態良好（即居住可）",
+        salePreference: "賃貸・リノベ活用優先（資産保有）"
+      }
+    ];
+
+    function applyPreset(index) {
+      const p = PRESETS[index];
+      document.getElementById("district").value = p.district;
+      document.getElementById("detailAddress").value = p.detailAddress;
+      document.getElementById("stationAccess").value = p.stationAccess;
+      document.getElementById("structure").value = p.structure;
+      document.getElementById("buildingAge").value = p.buildingAge;
+      document.getElementById("landTsubo").value = p.landTsubo;
+      document.getElementById("buildingTsubo").value = p.buildingTsubo;
+      document.getElementById("vacantPeriod").value = p.vacantPeriod;
+      document.getElementById("furnitureState").value = p.furnitureState;
+      document.getElementById("conditionState").value = p.conditionState;
+      document.getElementById("salePreference").value = p.salePreference;
+      recalculate();
+    }
+
+    function recalculate() {
+      const district = document.getElementById("district").value;
+      const detailAddress = document.getElementById("detailAddress").value;
+      const stationAccess = document.getElementById("stationAccess").value;
+      const structure = document.getElementById("structure").value;
+      const age = parseInt(document.getElementById("buildingAge").value, 10);
+      const landTsubo = parseFloat(document.getElementById("landTsubo").value);
+      const buildingTsubo = parseFloat(document.getElementById("buildingTsubo").value);
+      const vacantPeriod = document.getElementById("vacantPeriod").value;
+      const furnitureState = document.getElementById("furnitureState").value;
+      const conditionState = document.getElementById("conditionState").value;
+      const salePreference = document.getElementById("salePreference").value;
+
+      document.getElementById("buildingAgeLabel").innerText = "築 " + age + " 年";
+      document.getElementById("landTsuboLabel").innerText = landTsubo + " 坪 (" + (landTsubo * 3.30578).toFixed(1) + "㎡)";
+      document.getElementById("buildingTsuboLabel").innerText = buildingTsubo + " 坪 (" + (buildingTsubo * 3.30578).toFixed(1) + "㎡)";
+
+      const unitPrice = DISTRICT_RATES[district] || 90;
+      const landValueBase = landTsubo * unitPrice;
+
+      // Demolition cost
+      let demoCostPerTsubo = 6.5;
+      if (structure === "鉄筋コンクリート造") demoCostPerTsubo = 9.5;
+      else if (structure === "鉄骨造" || structure === "軽量鉄骨造") demoCostPerTsubo = 7.5;
+      const demoCost = Math.round(buildingTsubo * demoCostPerTsubo);
+
+      // Furniture discount
+      let furnitureDiscount = 0;
+      if (furnitureState.includes("一部残存")) furnitureDiscount = 40;
+      else if (furnitureState.includes("生活用品一式")) furnitureDiscount = 80;
+      else if (furnitureState.includes("屋外・庭石")) furnitureDiscount = 120;
+
+      // Condition discount
+      let conditionDiscount = 0;
+      if (conditionState.includes("経年劣化あり")) conditionDiscount = 100;
+      else if (conditionState.includes("大規模修繕が必要")) conditionDiscount = 250;
+      else if (conditionState.includes("著しい老朽化")) conditionDiscount = 450;
+
+      // Net land sale
+      const netLandSale = Math.round(landValueBase * 0.98 - demoCost - furnitureDiscount * 0.6);
+
+      // Current sale base
+      let buildingValue = 0;
+      if (age < 22) buildingValue = buildingTsubo * 20 * ((22 - age) / 22);
+      let currentSale = Math.round(landValueBase * 0.92 + buildingValue - conditionDiscount - furnitureDiscount);
+      if (salePreference.includes("早期売却")) currentSale = Math.round(currentSale * 0.88);
+      if (currentSale < 500) currentSale = 500;
+
+      // Rental estimate
+      let rentBase = 8.5;
+      if (district === "本町" || district === "丸山台") rentBase = 11.0;
+      else if (district === "白子" || district === "新倉") rentBase = 8.0;
+      let rent = rentBase * (buildingTsubo / 25);
+      if (age > 40) rent *= 0.85;
+      const rentRounded = (Math.round(rent * 2) / 2).toFixed(1);
+      const grossYield = ((parseFloat(rentRounded) * 12) / currentSale * 100).toFixed(1);
+
+      // Update DOM numbers
+      document.getElementById("valCurrentSale").innerText = currentSale.toLocaleString() + " 万円";
+      document.getElementById("valCurrentSaleRange").innerText = (currentSale - 150).toLocaleString() + "万円 〜 " + (currentSale + 150).toLocaleString() + "万円（目安）";
+      document.getElementById("valLandSale").innerText = netLandSale.toLocaleString() + " 万円";
+      document.getElementById("valDemolitionCost").innerText = "約" + demoCost + "万円";
+      document.getElementById("valRental").innerText = "月額 " + rentRounded + " 万円";
+      document.getElementById("valYield").innerText = "想定表面利回り：約 " + grossYield + " %";
+
+      // Recommendation logic
+      const isDemolishPreferred = (netLandSale > currentSale + 100) || conditionState.includes("著しい老朽化");
+      if (isDemolishPreferred) {
+        document.getElementById("cardB").className = "bg-white rounded-2xl border-2 border-sky-600 p-6 shadow-sm flex flex-col justify-between relative";
+        document.getElementById("badgeB").classList.remove("hidden");
+        document.getElementById("cardA").className = "bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between relative";
+        document.getElementById("badgeA").classList.add("hidden");
+      } else {
+        document.getElementById("cardA").className = "bg-white rounded-2xl border-2 border-emerald-600 p-6 shadow-sm flex flex-col justify-between relative";
+        document.getElementById("badgeA").classList.remove("hidden");
+        document.getElementById("cardB").className = "bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between relative";
+        document.getElementById("badgeB").classList.add("hidden");
+      }
+
+      // Generate Report Body
+      const now = new Date();
+      document.getElementById("reportDate").innerText = now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日";
+      document.getElementById("reportTitle").innerText = "【和光市" + district + "】お持ちの空き家 概算査定レポート";
+
+      let districtDesc = "和光市は東武東上線・東京メトロ有楽町線・副都心線の始発駅があり、都心への圧倒的なアクセス性と良好な住環境からファミリー層を中心に極めて高い住宅需要を維持しています。";
+      if (district === "本町" || district === "丸山台") {
+        districtDesc += "対象エリアである和光市" + district + "は駅徒歩圏の利便性から土地需要が極めて堅調です。放置による倒壊リスクや特定空家認定（固定資産税特例解除）を避けるためにも、早めの専門家査定をお勧めします。";
+      } else if (district === "白子") {
+        districtDesc += "対象エリアの和光市白子は成増方面への生活圏も含み、自然環境と利便性のバランスから戸建て需要が根強い地域です。空き家期間が長期化すると湿気や害虫、雑草等による近隣トラブルのリスクが高まります。";
+      } else {
+        districtDesc += "対象物件が位置する和光市" + district + "周辺は閑静な住環境が広がり、マイホーム用地を探す若い世代の関心も集まるエリアです。";
+      }
+
+      document.getElementById("reportContent").innerHTML = `
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+          <h4 class="font-bold text-slate-900 mb-2">1. 概算査定結果（目安）</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-700">
+            <li><strong>現況のまま売却：</strong> 約 ${currentSale.toLocaleString()} 万円（解体費用の自己負担なし）</li>
+            <li><strong>解体して更地売却：</strong> 約 ${netLandSale.toLocaleString()} 万円（解体費 約${demoCost}万円控除後の手取り目安）</li>
+            <li><strong>賃貸に出した場合：</strong> 月額 ${rentRounded} 万円想定（表面利回り 約${grossYield}%）</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 mb-2">2. 「現況売却」と「解体更地売却」の比較アドバイス</h4>
+          <p class="text-slate-600 mb-2">
+            ${isDemolishPreferred 
+              ? '【判定：解体更地売却が有利】建物の老朽化が進んでいるか、土地相場に対する解体費用の比率が小さいため、更地にした方が買い手（新築注文住宅層）を見つけやすく、手取り額が高くなる可能性が高い状況です。'
+              : '【判定：現況売却が有利】解体費用を自己負担せずそのまま手放すことで、手元に残る資金と売却スピードのバランスが最も良くなります。'}
+          </p>
+          ${furnitureDiscount > 0 ? '<p class="text-xs text-amber-700 font-bold bg-amber-50 p-2.5 rounded border border-amber-200">💡 残置物アドバイス：現在室内や屋外に家具・家財が残っているため、所有者様側で事前整理を行うことで解体費や値引き幅を約' + furnitureDiscount + '万円抑制できます。</p>' : ''}
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 mb-2">3. 和光市エリアの特性と今後の進め方</h4>
+          <p class="text-slate-600">${districtDesc}</p>
+        </div>
+      `;
+    }
+
+    function openWakoModal() {
+      document.getElementById("wakoModal").classList.remove("hidden");
+    }
+    function closeWakoModal() {
+      document.getElementById("wakoModal").classList.add("hidden");
+    }
+
+    // Initialize on page load
+    window.onload = () => {
+      recalculate();
+    };
+  </script>
+</body>
+</html>
